@@ -4,6 +4,7 @@ import com.example.carrental.exception.CarNotFoundException;
 import com.example.carrental.dto.CarResponse;
 import com.example.carrental.model.Car;
 import com.example.carrental.repository.CarRepository;
+import com.example.carrental.event.CarCreatedProducer;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +20,7 @@ public class CarServiceTest {
         CarRepository repository = mock(CarRepository.class);
 
         //create service
-        CarService service = new CarService(repository);
+        CarService service = new CarService(repository, mock(CarCreatedProducer.class));
 
         //create test car
         Car car = new Car(
@@ -40,7 +41,7 @@ public class CarServiceTest {
     void getById_shouldThrowException(){
         CarRepository repository = mock(CarRepository.class);
 
-        CarService service = new CarService(repository);
+        CarService service = new CarService(repository, mock(CarCreatedProducer.class));
 
         when(repository.findById(999l)).thenReturn(Optional.empty());
 
@@ -53,7 +54,7 @@ public class CarServiceTest {
     void create_shouldSaveCar(){
         CarRepository repository = mock(CarRepository.class);
 
-        CarService service = new CarService(repository);
+        CarService service = new CarService(repository, mock(CarCreatedProducer.class));
 
         CarRequest request = new CarRequest();
         request.setBrand("Toyota");
@@ -83,7 +84,7 @@ public class CarServiceTest {
     void delete_shouldDeleteCar(){
         CarRepository repository = mock(CarRepository.class);
 
-        CarService service = new CarService(repository);
+        CarService service = new CarService(repository, mock(CarCreatedProducer.class));
 
         when(repository.existsById(1L)).thenReturn(true);
 
@@ -96,7 +97,7 @@ public class CarServiceTest {
     void update_shouldUpdateCar(){
         CarRepository repository = mock(CarRepository.class);
 
-        CarService service = new CarService(repository);
+        CarService service = new CarService(repository, mock(CarCreatedProducer.class));
 
         Car oldCar = new Car(
                 1L, "Toyota", "Camry",

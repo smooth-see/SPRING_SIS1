@@ -7,6 +7,8 @@ import com.example.carrental.mapper.CarMapper;
 import com.example.carrental.model.Car;
 import com.example.carrental.exception.CarNotFoundException;
 import com.example.carrental.repository.CarRepository;
+import com.example.carrental.event.CarCreatedEvent;
+import com.example.carrental.event.CarCreatedProducer;
 
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
@@ -20,20 +22,25 @@ import org.springframework.cache.annotation.Cacheable;
 public class CarService {
 
     private final CarRepository carRepository;
-
     private final CarMapper carMapper =  new CarMapper();
+    private final CarCreatedProducer carCreatedProducer;
 
-    public CarService(CarRepository carRepository){
+    public CarService(CarRepository carRepository, CarCreatedProducer carCreatedProducer){
         this.carRepository = carRepository;
+        this.carCreatedProducer = carCreatedProducer;
     }
-
 
     @CacheEvict(cacheNames = "carPages", allEntries = true)
     public CarResponse create(CarRequest request) {
         CarDomain domain = carMapper.toDomain(request);
         Car car = carMapper.toEntity(domain);
-
         Car savedCar = carRepository.save(car);
+
+        carCreatedProducer.publish(new CarCreatedEvent(
+                savedCar.getId(),
+                savedCar.getBrand(),
+                savedCar.getModel()
+        ));
 
         return carMapper.toResponce(carMapper.toDomain(savedCar));
     }
